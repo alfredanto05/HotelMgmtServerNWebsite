@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+
+{% block content %}
+{% if active_page == "overview" %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">Luxury Suites</p>
+        <h1>Hotel Management</h1>
+        <p class="lead">Overview of rooms, occupancy, revenue, and recent performance.</p>
+    </div>
+    <div class="actions">
+        <button class="btn secondary" type="button" data-refresh="rooms">Refresh rooms</button>
+        <button class="btn secondary" type="button" data-refresh="sales">Refresh sales</button>
+    </div>
+</section>
+
+<section class="stats-grid">
+    <article class="stat-card">
+        <span>Occupancy</span>
+        <strong id="occupied-summary">-- / --</strong>
+        <small>Occupied rooms</small>
+    </article>
+    <article class="stat-card">
+        <span>Revenue</span>
+        <strong id="revenue-summary">Rs. --</strong>
+        <small>Active booking value</small>
+    </article>
+    <article class="stat-card">
+        <span>Guests</span>
+        <strong id="guest-summary">--</strong>
+        <small>Registered guests</small>
+    </article>
+    <article class="stat-card">
+        <span>Pending cleaning</span>
+        <strong id="cleaning-summary">--</strong>
+        <small>Open housekeeping requests</small>
+    </article>
+</section>
+
+<section class="content-grid">
+    <article class="feature-card span-2">
+        <div class="section-heading">
+            <div>
+                <h2>Rooms</h2>
+                <p class="muted">Current room status and pricing.</p>
+            </div>
+        </div>
+        <div class="table-wrap scroll-box">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Room</th>
+                        <th>Floor</th>
+                        <th>Type</th>
+                        <th>Base price</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="rooms-table">
+                    <tr><td colspan="5">Loading rooms...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </article>
+
+    <article class="feature-card">
+        <div class="section-heading">
+            <div>
+                <h2>Monthly sales</h2>
+                <p class="muted">Recent booking totals.</p>
+            </div>
+            <button class="btn tertiary" type="button" data-refresh="sales">Refresh</button>
+        </div>
+        <div id="sales-list" class="stack-list scroll-box compact-scroll">
+            <p class="muted">Loading sales data...</p>
+        </div>
+    </article>
+</section>
+{% elif active_page == "dashboard" %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">Luxury Suites</p>
+        <h1>Bookings & Services</h1>
+        <p class="lead">Create bookings, review guest history, and manage service requests.</p>
+    </div>
+    <div class="actions">
+        <button class="btn secondary" type="button" data-refresh="bookings">Refresh bookings</button>
+        <button class="btn secondary" type="button" data-refresh="services">Refresh services</button>
+    </div>
+</section>
+
+<section class="content-grid">
+    <article class="feature-card" id="booking-panel">
+        <div class="section-heading">
+            <div>
+                <h2>Create booking</h2>
+                <p class="muted">Add a new reservation.</p>
+            </div>
+        </div>
+        <form id="booking-form" class="panel-form">
+            <input type="text" name="guest_name" placeholder="Guest full name" required>
+            <input type="text" name="guest_phone" placeholder="Guest phone" required>
+            <input type="text" name="room_no" placeholder="Room number" required>
+            <label>
+                Check-in
+                <input type="date" name="check_in" required>
+            </label>
+            <label>
+                Check-out
+                <input type="date" name="check_out" required>
+            </label>
+            <button type="submit" class="btn primary">Confirm booking</button>
+        </form>
+        <div id="booking-message" class="status-box muted">Ready to create a booking.</div>
+    </article>
+
+    <article class="feature-card">
+        <div class="section-heading">
+            <div>
+                <h2>Availability</h2>
+                <p class="muted">Check open rooms for a date range.</p>
+            </div>
+        </div>
+        <form id="availability-form" class="panel-form">
+            <label>
+                Check-in
+                <input type="date" name="check_in" required>
+            </label>
+            <label>
+                Check-out
+                <input type="date" name="check_out" required>
+            </label>
+            <button type="submit" class="btn secondary">Check rooms</button>
+        </form>
+        <div id="availability-results" class="stack-list scroll-box compact-scroll">
+            <p class="muted">Select dates to view available rooms.</p>
+        </div>
+    </article>
+
+    <article class="feature-card" id="service-panel">
+        <div class="section-heading">
+            <div>
+                <h2>Services</h2>
+                <p class="muted">Food orders and housekeeping requests.</p>
+            </div>
+            <button class="btn tertiary" type="button" data-refresh="services">Refresh</button>
+        </div>
+        <div class="split-panels">
+            <form id="food-form" class="panel-form compact">
+                <h3>Food order</h3>
+                <input type="text" name="room_no" placeholder="Room number" required>
+                <input type="text" name="item_name" placeholder="Item name" required>
+                <input type="number" name="price" min="0" step="0.01" placeholder="Price" required>
+                <button type="submit" class="btn secondary">Place order</button>
+            </form>
+
+            <form id="cleaning-form" class="panel-form compact">
+                <h3>Housekeeping</h3>
+                <input type="text" name="room_no" placeholder="Room number" required>
+                <button type="submit" class="btn secondary">Request cleaning</button>
+            </form>
+        </div>
+        <div id="service-message" class="status-box muted">No recent action.</div>
+        <div id="services-list" class="stack-list scroll-box compact-scroll">
+            <p class="muted">Loading recent requests...</p>
+        </div>
+    </article>
+</section>
+
+<section class="content-grid">
+    <article class="feature-card">
+        <div class="section-heading">
+            <div>
+                <h2>Guest history</h2>
+                <p class="muted">Find previous stays.</p>
+            </div>
+        </div>
+        <form id="history-form" class="panel-form">
+            <input type="text" name="guest_name" placeholder="Guest full name" required>
+            <input type="text" name="guest_phone" placeholder="Guest phone" required>
+            <button type="submit" class="btn secondary">Search</button>
+        </form>
+        <div id="history-results" class="table-wrap scroll-box">
+            <p class="muted">Guest history will appear here.</p>
+        </div>
+    </article>
+
+    <article class="feature-card">
+        <div class="section-heading">
+            <div>
+                <h2>Staff</h2>
+                <p class="muted">Find a staff member by ID.</p>
+            </div>
+        </div>
+        <form id="staff-form" class="panel-form">
+            <input type="text" name="staff_id" placeholder="Staff ID" required>
+            <button type="submit" class="btn secondary">Search</button>
+        </form>
+        <div id="staff-results" class="stack-list scroll-box compact-scroll">
+            <p class="muted">Staff details will appear here.</p>
+        </div>
+    </article>
+
+    <article class="feature-card">
+        <div class="section-heading">
+            <div>
+                <h2>Recent bookings</h2>
+                <p class="muted">Latest confirmed reservations.</p>
+            </div>
+        </div>
+        <div class="table-wrap scroll-box">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Guest</th>
+                        <th>Phone</th>
+                        <th>Room</th>
+                        <th>Check-in</th>
+                        <th>Check-out</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody id="bookings-table">
+                    <tr><td colspan="7">Loading bookings...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </article>
+</section>
+{% elif active_page == "rooms" %}
+<section class="page-header">
+    <div>
+        <p class="eyebrow">Luxury Suites</p>
+        <h1>Rooms</h1>
+        <p class="lead">Browse room inventory and check availability for selected dates.</p>
+    </div>
+    <div class="actions">
+        <button class="btn secondary" type="button" data-refresh="rooms">Refresh rooms</button>
+    </div>
+</section>
+
+<section class="content-grid">
+    <article class="feature-card span-2">
+        <div class="section-heading">
+            <div>
+                <h2>Room inventory</h2>
+                <p class="muted">Current room status and pricing.</p>
+            </div>
+        </div>
+        <div class="table-wrap scroll-box">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Room</th>
+                        <th>Floor</th>
+                        <th>Type</th>
+                        <th>Base price</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody id="rooms-table">
+                    <tr><td colspan="5">Loading rooms...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </article>
+
+    <article class="feature-card">
+        <div class="section-heading">
+            <div>
+                <h2>Availability</h2>
+                <p class="muted">Check open rooms for a date range.</p>
+            </div>
+        </div>
+        <form id="availability-form" class="panel-form">
+            <label>
+                Check-in
+                <input type="date" name="check_in" required>
+            </label>
+            <label>
+                Check-out
+                <input type="date" name="check_out" required>
+            </label>
+            <button type="submit" class="btn secondary">Check rooms</button>
+        </form>
+        <div id="availability-results" class="stack-list scroll-box compact-scroll">
+            <p class="muted">Select dates to view available rooms.</p>
+        </div>
+    </article>
+</section>
+{% endif %}
+{% endblock %}

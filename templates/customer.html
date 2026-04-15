@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-header booking-header">
+    <div>
+        <p class="eyebrow">Luxury Suites</p>
+        <h1>Book Your Stay</h1>
+        <p class="lead">Choose your dates and preferred room category to continue.</p>
+    </div>
+ </section>
+
+<section class="content-grid customer-grid">
+    <article class="feature-card">
+        <div class="section-heading">
+            <div>
+                <h2>1. Stay details</h2>
+                <p class="muted">Select your dates and room category.</p>
+            </div>
+        </div>
+        <form id="customer-search-form" class="panel-form">
+            <label>
+                Check-in
+                <input type="date" name="check_in" required>
+            </label>
+            <label>
+                Check-out
+                <input type="date" name="check_out" required>
+            </label>
+            <input type="hidden" name="room_type" id="selected-room-type-input" required>
+            <button type="submit" class="btn primary">Check availability</button>
+        </form>
+        <div id="customer-search-message" class="status-box muted">Select a room category below to continue.</div>
+    </article>
+
+    <article class="feature-card">
+        <div class="section-heading">
+            <div>
+                <h2>2. Guest details</h2>
+                <p class="muted">Shown only when a matching room is available.</p>
+            </div>
+        </div>
+        <div id="booking-summary" class="list-card summary-card">
+            <strong>No room selected</strong>
+            <small>Choose dates and a room category first.</small>
+        </div>
+        <form id="customer-booking-form" class="panel-form hidden">
+            <input type="hidden" name="room_no" id="customer-room-no">
+            <input type="hidden" name="check_in" id="customer-check-in">
+            <input type="hidden" name="check_out" id="customer-check-out">
+            <input type="text" name="guest_name" placeholder="Full name" required>
+            <input type="text" name="guest_phone" placeholder="Phone number" required>
+            <button type="submit" class="btn primary">Confirm booking</button>
+        </form>
+        <div id="booking-message" class="status-box muted">Booking form will appear here after availability is confirmed.</div>
+    </article>
+</section>
+
+<section class="feature-card">
+    <div class="section-heading">
+        <div>
+            <h2>Choose a room category</h2>
+            <p class="muted">Pick the room type that fits your stay.</p>
+        </div>
+    </div>
+    <div id="customer-room-grid" class="room-grid">
+        <p class="muted">Loading room categories...</p>
+    </div>
+</section>
+{% endblock %}

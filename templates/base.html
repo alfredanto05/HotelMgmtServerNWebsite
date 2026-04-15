@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luxury Suites</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body data-page="{{ active_page|default('overview') }}">
+    <div class="site-shell">
+        <header class="navbar">
+            <a href="{{ url_for('home') }}" class="brand">
+                <span class="brand-mark">LS</span>
+                <span>
+                    <strong>Luxury Suites</strong>
+                    <small>{{ "Guest Booking" if active_page == "booking" else "Management" }}</small>
+                </span>
+            </a>
+
+            {% if active_page != "booking" %}
+            <nav class="nav-links">
+                <a href="{{ url_for('home') }}" class="{{ 'active' if active_page == 'overview' else '' }}">Dashboard</a>
+                <a href="{{ url_for('dashboard') }}" class="{{ 'active' if active_page == 'dashboard' else '' }}">Bookings</a>
+                <a href="{{ url_for('rooms_page') }}" class="{{ 'active' if active_page == 'rooms' else '' }}">Rooms</a>
+                <a href="{{ url_for('booking_page') }}" class="{{ 'active' if active_page == 'booking' else '' }}">Guest Booking</a>
+            </nav>
+            {% endif %}
+        </header>
+
+        <main class="container">
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</body>
+</html>
